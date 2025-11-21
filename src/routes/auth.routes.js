@@ -15,15 +15,28 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage: storage });
 
-// Pour plombier : 2 fichiers possibles
+// Pour plombier : 2 fichiers possibles (optionnels)
 router.post("/register", 
-    upload.fields([
-        { name: "profile_picture", maxCount: 1 },
-        { name: "cni_image", maxCount: 1 }
-    ]),
+    (req, res, next) => {
+        upload.fields([
+            { name: "profile_picture", maxCount: 1 },
+            { name: "cni_image", maxCount: 1 }
+        ])(req, res, (err) => {
+            // Si erreur multer, on ignore et continue
+            if (err instanceof multer.MulterError || err) {
+                console.warn("Multer ignoré:", err.message);
+            }
+            next();
+        });
+    },
     authController.register
 );
 
 router.post("/login", authController.login);
+
+// Routes GET pour lire les données
+router.get("/users", authController.getAllUsers);
+router.get("/users/:id", authController.getUserById);
+router.get("/users/role/:role", authController.getUsersByRole);
 
 module.exports = router;
